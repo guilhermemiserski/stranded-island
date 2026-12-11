@@ -1,0 +1,9 @@
+node_modules/
+.backup/
+.claude/
+server/world.json
+__pycache__/
+*.log
+assets/meshy/*/
+assets/meshy/*.json
+assets/meshy/*.log

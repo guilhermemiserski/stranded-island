@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ilha Náufraga</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud">
+  <div id="underwater"></div>
+  <div id="vignette"></div>
+  <div id="fps" hidden></div>
+  <div id="fade"></div>
+
+  <div id="compass">
+    <div id="compassStrip"></div>
+    <div id="compassMarks"></div>
+    <div id="compassNeedle"></div>
+  </div>
+  <div id="clock"><span id="dayTime"></span><span class="dot">•</span><span id="weather"></span></div>
+
+  <div id="objective">
+    <div class="lbl"><span>Objetivo</span><span class="key">J</span></div>
+    <div class="row"><i class="chk"></i><div><div id="objText"></div><div id="objProg"></div></div></div>
+  </div>
+
+  <div id="feed"></div>
+  <div id="skillHud"></div>
+  <div id="breath" hidden><span>Fôlego</span><div><i></i></div></div>
+
+  <div id="cross"></div>
+  <div id="prompt" hidden>
+    <div class="keywrap"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/></svg><span class="kk"></span></div>
+    <div class="txt"><span class="hold">Segure</span><b class="act"></b></div>
+  </div>
+  <div id="warnline"></div>
+  <div id="toasts"></div>
+
+  <div id="vitals">
+    <div class="vital hp" title="Vida"><svg viewBox="0 0 52 52"><circle class="bg" cx="26" cy="26" r="22"/><circle class="fg" cx="26" cy="26" r="22"/></svg>
+      <svg class="ico" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3.1 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.6.7-1.5 2.2-2.6 4.3-2.6 3.6 0 5.8 3.7 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg><b></b></div>
+    <div class="vital food" title="Fome"><svg viewBox="0 0 52 52"><circle class="bg" cx="26" cy="26" r="22"/><circle class="fg" cx="26" cy="26" r="22"/></svg>
+      <svg class="ico" viewBox="0 0 24 24"><path d="M15.5 3.2c3 0 5.3 2.4 5.3 5.4 0 3.6-3.1 6.9-6.8 7.4l-2.3 2.3a2.2 2.2 0 1 1-2.9 2.9 2.2 2.2 0 1 1-2.9-2.9 2.2 2.2 0 1 1 2.9-2.9l2.3-2.3c.5-3.7 3.4-7.9 4.4-9.9z"/></svg><b></b></div>
+    <div class="vital water" title="Sede"><svg viewBox="0 0 52 52"><circle class="bg" cx="26" cy="26" r="22"/><circle class="fg" cx="26" cy="26" r="22"/></svg>
+      <svg class="ico" viewBox="0 0 24 24"><path d="M12 2.5S5 10.2 5 14.6A7 7 0 0 0 19 14.6C19 10.2 12 2.5 12 2.5z"/></svg><b></b></div>
+    <div id="status"></div>
+    <div id="buffs"></div>
+  </div>
+
+  <div id="fishing" hidden>
+    <div id="fishCue">!</div>
+    <div id="fishState"></div>
+    <div class="meter"><span>Tensão</span><div id="tension"><div class="danger"></div><i></i></div></div>
+    <div class="meter"><span>Puxada</span><div id="reel"><i></i></div></div>
+  </div>
+
+  <div id="bottom">
+    <div id="itemName"></div>
+    <div id="help"></div>
+    <div id="stamina"><i></i></div>
+    <div id="hotbar"></div>
+    <div id="xp"><span class="lv">Nv <b id="lvl">1</b></span><div class="xb"><i></i></div><span id="xpTxt"></span></div>
+  </div>
+</div>
+
+<div id="pause">
+  <header class="pm-top">
+    <div class="pm-logo"><span>ILHA</span>NÁUFRAGA</div>
+    <div class="pm-chips"><span id="pmWhere"></span><span id="pmTime"></span></div>
+  </header>
+  <div class="pm-left">
+    <div class="pm-kicker">Jogo pausado</div>
+    <nav class="pm-menu">
+      <button id="bPlay" class="pm-item primary"><b>Continuar</b><small>Voltar à ilha</small></button>
+      <button id="bSave" class="pm-item"><b>Salvar jogo</b><small>F5</small></button>
+      <button id="bLoad" class="pm-item"><b>Carregar</b><small id="pmLoadInfo">F9</small></button>
+      <button class="pm-item" data-tab="gfx"><b>Configurações</b><small>Gráficos, áudio e jogo</small></button>
+      <button class="pm-item" data-tab="char"><b>Personagem</b><small>Câmera · V: 3ª pessoa</small></button>
+      <button class="pm-item" data-tab="keys"><b>Controles</b><small>Teclado e mouse</small></button>
+      <button id="bNew" class="pm-item danger"><b>Novo jogo</b><small>Recomeçar do naufrágio</small></button>
+    </nav>
+  </div>
+  <section class="pm-right" id="pmRight" hidden>
+    <div class="pm-tabs">
+      <button data-tab="gfx">Gráficos</button><button data-tab="audio">Áudio</button><button data-tab="game">Jogo</button><button data-tab="char">Personagem</button><button data-tab="keys">Controles</button>
+      <button class="pm-close" id="pmClose">✕</button>
+    </div>
+    <div class="pm-page" data-page="gfx">
+      <label class="pm-row"><span>Qualidade de render<small>Automática ajusta para manter ~60 FPS</small></span>
+        <select id="sQuality"><option value="auto">Automática</option><option value="1.5">Ultra (150%)</option><option value="1">Alta (100%)</option><option value="0.75">Média (75%)</option><option value="0.5">Baixa (50%)</option></select></label>
+      <label class="pm-row"><span>Sombras<small>Desligar ajuda em PCs fracos</small></span><input type="checkbox" id="sShadows" class="sw"></label>
+      <label class="pm-row"><span>Grama<small>Tufos ao redor do jogador</small></span><input type="checkbox" id="sGrass" class="sw"></label>
+      <label class="pm-row"><span>Campo de visão<small id="sFovV"></small></span><input type="range" id="sFov" min="60" max="95" step="1"></label>
+      <label class="pm-row"><span>Mostrar FPS<small>Também com F3</small></span><input type="checkbox" id="sFps" class="sw"></label>
+    </div>
+    <div class="pm-page" data-page="char" hidden>
+      <label class="pm-row"><span>Câmera<small>Também com a tecla V</small></span><select id="sView"><option value="first">1ª pessoa</option><option value="third">3ª pessoa</option></select></label>
+    </div>
+    <div class="pm-page" data-page="audio" hidden>
+      <label class="pm-row"><span>Volume geral<small id="sVolV"></small></span><input type="range" id="sVol" min="0" max="1" step="0.05"></label>
+    </div>
+    <div class="pm-page" data-page="game" hidden>
+      <label class="pm-row"><span>Sensibilidade do mouse<small id="sSensV"></small></span><input type="range" id="sSens" min="0.0008" max="0.005" step="0.0002"></label>
+      <label class="pm-row"><span>Tremor de câmera<small>Ao cortar, minerar e pescar</small></span><input type="checkbox" id="sShake" class="sw"></label>
+      <h4 class="pm-sub">Acessibilidade</h4>
+      <label class="pm-row"><span>Tamanho da interface<small id="sUiV"></small></span><input type="range" id="sUi" min="0.8" max="1.5" step="0.05"></label>
+      <label class="pm-row"><span>Alto contraste<small>Painéis opacos e texto mais forte</small></span><input type="checkbox" id="sContrast" class="sw"></label>
+      <label class="pm-row"><span>Correr alternando<small>Aperte uma vez para correr, outra para andar</small></span><input type="checkbox" id="sSprintToggle" class="sw"></label>
+    </div>
+    <div class="pm-page keys" data-page="keys" hidden>
+      <p class="pm-hint">Clique numa tecla para trocar (Esc cancela). Se a tecla já estiver em uso, as duas trocam de lugar. <button id="keyReset" class="pm-link">Restaurar padrão</button></p>
+      <div id="keyList" class="keylist"></div>
+      <div><kbd>LMB</kbd><span>Usar ferramenta · pescar · gancho · remo · comer · plantar</span></div><div><kbd>RMB</kbd><span>Cancelar pesca / gancho</span></div>
+      <div><kbd>1–6</kbd><span>Hotbar (ou roda do mouse)</span></div><div><kbd>F3</kbd><span>FPS</span></div><div><kbd>Esc</kbd><span>Pausa</span></div>
+    </div>
+  </section>
+  <aside class="pm-card" id="pmCard"></aside>
+  <footer class="pm-foot">
+    <span><kbd>↑</kbd><kbd>↓</kbd> Navegar</span><span><kbd>Enter</kbd> Selecionar</span><span><kbd>F5</kbd> Salvar</span><span class="r">Clique em <b>Continuar</b> para voltar e travar o mouse</span>
+  </footer>
+  <dialog id="pmConfirm"><form method="dialog">
+    <h3>Começar um novo jogo?</h3><p>O progresso que não foi salvo será perdido.</p>
+    <menu><button value="no" autofocus>Cancelar</button><button value="yes" class="danger">Novo jogo</button></menu>
+  </form></dialog>
+</div>
+
+<div id="inv" class="panel" hidden>
+  <div class="card inv2">
+    <div class="ihead">
+      <h2>Mochila</h2>
+      <nav class="itabs"><button data-itab="craft" class="on">Fabricação</button><button data-itab="skills">Habilidades</button><button data-itab="beacon">Farol</button><button data-itab="fish">Peixes</button><button data-itab="chest" hidden>Baú</button></nav>
+      <button class="x" data-close>Tab ✕</button>
+    </div>
+    <div class="ipage craftpage" data-ipage="craft">
+      <section class="craft">
+        <div class="cats" id="cats"></div>
+        <div class="rgrid" id="recipes"></div>
+        <div class="rdetail" id="rdetail"></div>
+      </section>
+      <section class="bag">
+        <div class="bhead"><h3>Hotbar</h3><small>1–6 · arraste itens para equipar</small></div>
+        <div id="invHot" class="grid hot"></div>
+        <div class="bhead"><h3>Mochila</h3><small id="bagCount"></small></div>
+        <div id="invBag" class="grid"></div>
+        <div class="legend"><span class="k tool">Ferramenta</span><span class="k food">Comida</span><span class="k resource">Recurso</span><span class="k place">Construção</span><span class="k gear">Equipamento</span></div>
+      </section>
+    </div>
+    <div class="ipage" data-ipage="skills" hidden><div id="skillList" class="skills"></div></div>
+    <div class="ipage" data-ipage="beacon" hidden><div id="beaconInfo"></div></div>
+    <div class="ipage chestpage" data-ipage="chest" hidden><div id="chestInfo" class="bag"></div></div>
+    <div class="ipage fishpage" data-ipage="fish" hidden><div id="fishInfo" class="bag"></div></div>
+  </div>
+</div>
+<div id="tip" hidden></div>
+
+<div id="map" class="panel" hidden>
+  <div class="card wide">
+    <div class="head"><h2>Mapa da ilha</h2><button class="x" data-close>M ✕</button></div>
+    <div class="cols map">
+      <canvas id="mapc" width="640" height="640"></canvas>
+      <div class="legend col" id="mapLegend"></div>
+    </div>
+  </div>
+</div>
+
+<div id="journal" class="panel" hidden>
+  <div class="card">
+    <div class="head"><h2>Diário</h2><button class="x" data-close>J ✕</button></div>
+    <ol id="jList"></ol>
+    <div id="jMsgs"></div>
+  </div>
+</div>
+
+<div id="ending" hidden>
+  <div class="end-card">
+    <small>Capítulo final</small><h1>Resgatado!</h1>
+    <p>O navio viu a luz do farol. Depois de tudo, você volta para casa.</p>
+    <div class="end-stats" id="endStats"></div>
+    <button id="bEndContinue">Continuar na ilha</button>
+  </div>
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

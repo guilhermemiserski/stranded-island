@@ -1,0 +1,13 @@
+{
+  "name": "stranded-island",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "start": "python tools/serve.py 5173",
+    "online": "node server/server.mjs 5173"
+  },
+  "dependencies": {
+    "ws": "^8.23.0"
+  }
+}
